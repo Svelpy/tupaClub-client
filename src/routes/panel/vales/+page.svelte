@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { Button, PageHeader } from '#lib/components/ui/index.ts';
+	import { Button, PageHeader, SearchInput } from '#lib/components/ui/index.ts';
 	import {
 		ValeDeleteModal,
 		ValeDetailModal,
@@ -33,6 +33,7 @@
 	let total = $state(0);
 	let categoriaId = $state<string | null>(null);
 	let negocioId = $state<string | null>(null);
+	let q = $state('');
 	let isLoading = $state(false);
 	let loadError = $state('');
 
@@ -60,7 +61,8 @@
 				page,
 				per_page: perPage,
 				categoria_id: categoriaId,
-				negocio_id: negocioId
+				negocio_id: negocioId,
+				q
 			});
 			if (requestId !== lastRequestId) return;
 			vales = response.data;
@@ -100,6 +102,12 @@
 		loadVales(PAGINATION.DEFAULT_PAGE);
 	}
 
+	// La búsqueda no vacía el listado: se mantiene visible (atenuado) mientras llegan los resultados
+	function handleSearch(value: string) {
+		q = value;
+		loadVales(PAGINATION.DEFAULT_PAGE);
+	}
+
 	function applyFilters(next: { categoriaId?: string | null; negocioId?: string | null }) {
 		if (next.categoriaId !== undefined) categoriaId = next.categoriaId;
 		if (next.negocioId !== undefined) negocioId = next.negocioId;
@@ -130,6 +138,12 @@
 	// Se actualiza la lista localmente para no volver a pedir el listado.
 	// La respuesta trae solo el vale: su categoría y su negocio salen de las opciones cargadas
 	function handleSaved(saved: ValeDetail) {
+		// Con una búsqueda activa no se sabe si el vale guardado coincide: lo decide la API
+		if (q) {
+			loadVales(currentPage);
+			return;
+		}
+
 		const categoria = categorias.find(({ id }) => id === saved.categoria_id);
 		const negocio = negocios.find(({ id }) => id === saved.negocio_id);
 		if (!categoria || !negocio) {
@@ -196,6 +210,15 @@
 		onRetryOptions={loadOptions}
 	/>
 
+	<SearchInput
+		id="vales-search"
+		label="Buscar vales"
+		placeholder="Buscar por nombre o descripción"
+		value={q}
+		onSearch={handleSearch}
+		class="mt-4"
+	/>
+
 	<ValeList
 		{vales}
 		{currentPage}
@@ -204,7 +227,7 @@
 		{total}
 		{isLoading}
 		error={loadError}
-		isFiltered={!!categoriaId || !!negocioId}
+		isFiltered={!!categoriaId || !!negocioId || !!q}
 		onPageChange={loadVales}
 		onPerPageChange={handlePerPageChange}
 		onRetry={() => loadVales(currentPage)}

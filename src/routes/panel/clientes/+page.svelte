@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { Button, PageHeader } from '#lib/components/ui/index.ts';
+	import { Button, PageHeader, SearchInput } from '#lib/components/ui/index.ts';
 	import {
 		ClienteDeleteModal,
 		ClienteDetailModal,
@@ -29,6 +29,7 @@
 	let totalPages = $state(1);
 	let total = $state(0);
 	let orderByPoints = $state(false);
+	let q = $state('');
 	let isLoading = $state(false);
 	let loadError = $state('');
 	let isFormOpen = $state(false);
@@ -49,7 +50,8 @@
 			const response = await clienteService.list({
 				page,
 				per_page: perPage,
-				order_by_points: orderByPoints
+				order_by_points: orderByPoints,
+				q
 			});
 			if (requestId !== lastRequestId) return;
 			clientes = response.data;
@@ -68,6 +70,12 @@
 	// Al cambiar la cantidad por página se vuelve a la primera para no pedir una página inexistente
 	function handlePerPageChange(value: number) {
 		perPage = value;
+		loadClientes(PAGINATION.DEFAULT_PAGE);
+	}
+
+	// La búsqueda no vacía el listado: se mantiene visible (atenuado) mientras llegan los resultados
+	function handleSearch(value: string) {
+		q = value;
 		loadClientes(PAGINATION.DEFAULT_PAGE);
 	}
 
@@ -98,6 +106,12 @@
 
 		// En el ranking su posición depende de los puntos: se recarga la página
 		if (orderByPoints) {
+			loadClientes(currentPage);
+			return;
+		}
+
+		// Con una búsqueda activa no se sabe si el nuevo cliente coincide: se recarga
+		if (q) {
 			loadClientes(currentPage);
 			return;
 		}
@@ -135,8 +149,18 @@
 	<PageHeader title="Clientes" actions={canCreate ? createButton : undefined} />
 
 	<ClienteOrderTabs {orderByPoints} total={isLoading ? null : total} onChange={handleOrderChange}>
+		<SearchInput
+			id="clientes-search"
+			label="Buscar clientes"
+			placeholder="Buscar por nombre, CI o teléfono"
+			value={q}
+			onSearch={handleSearch}
+			class="mt-4"
+		/>
+
 		<ClienteList
 			{clientes}
+			isFiltered={!!q}
 			{currentPage}
 			{totalPages}
 			{perPage}

@@ -29,3 +29,4 @@ export { default as Sheet } from './sheet.svelte';
 export { default as QrCode } from './qrCode.svelte';
 export { default as BarCode } from './barCode.svelte';
 export { default as StatTile } from './statTile.svelte';
+export { default as SearchInput } from './searchInput.svelte';

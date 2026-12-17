@@ -1,5 +1,5 @@
 import type { UserGenero, UserRole } from './auth.interface';
-import type { PaginatedResponse, PaginationParams } from './pagination.interface';
+import type { PaginatedResponse, PaginationParams, SearchParams } from './pagination.interface';
 
 /** Usuario con rol CLIENTE devuelto por `/users/` */
 export interface Cliente {
@@ -24,7 +24,7 @@ export interface Cliente {
 }
 
 /** El rol se fija internamente en el service (siempre CLIENTE) */
-export interface ClienteListParams extends PaginationParams {
+export interface ClienteListParams extends PaginationParams, SearchParams {
 	/** true = ordenados de más a menos puntos */
 	order_by_points?: boolean;
 }

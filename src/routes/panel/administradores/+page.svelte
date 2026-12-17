@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { Button, PageHeader, Tabs } from '#lib/components/ui/index.ts';
+	import { Button, PageHeader, SearchInput, Tabs } from '#lib/components/ui/index.ts';
 	import {
 		AdministradorDeleteModal,
 		AdministradorDetailModal,
@@ -50,6 +50,7 @@
 	// Pestaña activa; se fija al montar con el primer rol visible
 	let role = $state<PanelUserRole | null>(null);
 	let sucursalId = $state<string | null>(null);
+	let q = $state('');
 	let isLoading = $state(false);
 	let loadError = $state('');
 
@@ -98,7 +99,8 @@
 				page,
 				per_page: perPage,
 				role,
-				sucursal_id: sucursalId
+				sucursal_id: sucursalId,
+				q
 			});
 			if (requestId !== lastRequestId) return;
 			administradores = response.data;
@@ -130,6 +132,12 @@
 	// Al cambiar la cantidad por página o un filtro se vuelve a la primera página
 	function handlePerPageChange(value: number) {
 		perPage = value;
+		loadAdministradores(PAGINATION.DEFAULT_PAGE);
+	}
+
+	// La búsqueda no vacía el listado: se mantiene visible (atenuado) mientras llegan los resultados
+	function handleSearch(value: string) {
+		q = value;
 		loadAdministradores(PAGINATION.DEFAULT_PAGE);
 	}
 
@@ -170,6 +178,12 @@
 	// Se actualiza la lista localmente para no volver a pedir el listado.
 	// AdministradorDetail extiende Administrador, así que se guarda tal cual
 	function handleSaved(saved: AdministradorDetail) {
+		// Con una búsqueda activa no se sabe si el usuario guardado coincide: lo decide la API
+		if (q && matchesView(saved)) {
+			loadAdministradores(currentPage);
+			return;
+		}
+
 		if (editingAdministrador) {
 			// Si cambió de rol o de sucursal ya no pertenece a esta vista
 			if (!matchesView(saved)) {
@@ -245,12 +259,21 @@
 
 			{/if} -->
 
+			<SearchInput
+				id="administradores-search"
+				label="Buscar usuarios"
+				placeholder="Buscar por nombre, CI o teléfono"
+				value={q}
+				onSearch={handleSearch}
+				class="mt-4"
+			/>
+
 			<AdministradorList
 				{administradores}
 				{sucursalesById}
 				{currentUserId}
 				{roleLabel}
-				isFiltered={!!sucursalId}
+				isFiltered={!!sucursalId || !!q}
 				{currentPage}
 				{totalPages}
 				{perPage}

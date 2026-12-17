@@ -13,6 +13,8 @@
 		totalPages: number;
 		perPage: number;
 		total: number;
+		/** Hay una búsqueda aplicada */
+		isFiltered?: boolean;
 		isLoading?: boolean;
 		error?: string;
 		onPageChange: (page: number) => void;
@@ -31,6 +33,7 @@
 		totalPages,
 		perPage,
 		total,
+		isFiltered = false,
 		isLoading = false,
 		error = '',
 		onPageChange,
@@ -71,10 +74,17 @@
 	{:else if !hasData}
 		<div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
 			<UsersIcon class="size-10 text-light-four dark:text-dark-four" />
-			<p class="font-medium text-light-two dark:text-dark-two">No hay clientes registrados</p>
-			<p class="text-sm text-light-two_d dark:text-dark-four">
-				Cuando se registren o crees clientes aparecerán aquí.
-			</p>
+			{#if isFiltered}
+				<p class="font-medium text-light-two dark:text-dark-two">Sin resultados</p>
+				<p class="text-sm text-light-two_d dark:text-dark-four">
+					No hay clientes que coincidan con la búsqueda.
+				</p>
+			{:else}
+				<p class="font-medium text-light-two dark:text-dark-two">No hay clientes registrados</p>
+				<p class="text-sm text-light-two_d dark:text-dark-four">
+					Cuando se registren o crees clientes aparecerán aquí.
+				</p>
+			{/if}
 		</div>
 	{:else}
 		{#if error}

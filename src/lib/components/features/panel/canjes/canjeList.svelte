@@ -13,7 +13,7 @@
 		now: number;
 		/** Pestaña activa (null = todos), para el mensaje de lista vacía */
 		status: CanjeStatus | null;
-		/** Hay un filtro de sucursal aplicado */
+		/** Hay una búsqueda o un filtro aplicado */
 		isFiltered?: boolean;
 		currentPage: number;
 		totalPages: number;
@@ -101,7 +101,7 @@
 			<GiftIcon class="size-10 text-light-four dark:text-dark-four" />
 			<p class="font-medium text-light-two dark:text-dark-two">{emptyState.title}</p>
 			<p class="max-w-md text-sm text-light-two_d dark:text-dark-two_d">
-				{isFiltered ? 'Prueba con otra sucursal o quita el filtro.' : emptyState.description}
+				{isFiltered ? 'Prueba con otra búsqueda o quita los filtros.' : emptyState.description}
 			</p>
 		</div>
 	{:else}

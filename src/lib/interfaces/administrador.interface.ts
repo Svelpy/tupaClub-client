@@ -1,6 +1,6 @@
 import type { AssignableUserRole, PanelUserRole } from '#lib/config/permissions.config.ts';
 import type { UserGenero, UserRole } from './auth.interface';
-import type { PaginatedResponse, PaginationParams } from './pagination.interface';
+import type { PaginatedResponse, PaginationParams, SearchParams } from './pagination.interface';
 
 /** Usuario del panel (cualquier rol salvo CLIENTE) devuelto por `/users/` */
 export interface Administrador {
@@ -24,7 +24,7 @@ export interface Administrador {
 	updated_at: string | null;
 }
 
-export interface AdministradorListParams extends PaginationParams {
+export interface AdministradorListParams extends PaginationParams, SearchParams {
 	/** Siempre se filtra por un rol: sin él la API también devuelve los CLIENTE */
 	role: PanelUserRole;
 	/** Sin valor = todas las sucursales */

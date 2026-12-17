@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { Button, PageHeader } from '#lib/components/ui/index.ts';
+	import { Button, PageHeader, SearchInput } from '#lib/components/ui/index.ts';
 	import {
 		CanjeCancelCodigoModal,
 		CanjeCancelModal,
@@ -38,6 +38,7 @@
 	// Se abre en pendientes: son los que esperan una acción
 	let status = $state<CanjeStatus | null>('PENDIENTE');
 	let sucursalId = $state<string | null>(null);
+	let q = $state('');
 	let isLoading = $state(false);
 	let loadError = $state('');
 	// "Ahora" común a toda la lista para decidir qué pendientes ya vencieron
@@ -67,7 +68,8 @@
 				page,
 				per_page: perPage,
 				status,
-				sucursal_id: sucursalId
+				sucursal_id: sucursalId,
+				q
 			});
 			if (requestId !== lastRequestId) return;
 			now = Date.now();
@@ -99,6 +101,12 @@
 	// Al cambiar la cantidad por página o un filtro se vuelve a la primera página
 	function handlePerPageChange(value: number) {
 		perPage = value;
+		loadCanjes(PAGINATION.DEFAULT_PAGE);
+	}
+
+	// La búsqueda no vacía el listado: se mantiene visible (atenuado) mientras llegan los resultados
+	function handleSearch(value: string) {
+		q = value;
 		loadCanjes(PAGINATION.DEFAULT_PAGE);
 	}
 
@@ -208,11 +216,20 @@
 			<CanjeVencidosBanner count={vencidosCount} {isExpiring} onExpire={handleExpire} />
 		{/if}
 
+		<SearchInput
+			id="canjes-search"
+			label="Buscar canjes"
+			placeholder="Buscar por cliente, CI, código o referencia"
+			value={q}
+			onSearch={handleSearch}
+			class="mt-4"
+		/>
+
 		<CanjeList
 			{canjes}
 			{now}
 			{status}
-			isFiltered={!!sucursalId}
+			isFiltered={!!sucursalId || !!q}
 			{currentPage}
 			{totalPages}
 			{perPage}

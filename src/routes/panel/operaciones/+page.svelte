@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { MainLayout } from '#lib/components/layout/index.ts';
-	import { Button, PageHeader } from '#lib/components/ui/index.ts';
+	import { Button, PageHeader, SearchInput } from '#lib/components/ui/index.ts';
 	import {
 		OperacionAnularModal,
 		OperacionFilters,
@@ -33,6 +33,7 @@
 	let totalPages = $state(1);
 	let total = $state(0);
 	let sucursalId = $state<string | null>(null);
+	let q = $state('');
 	// Se eligen desde una operación del listado; se guarda la persona para mostrar su nombre
 	let receptor = $state<Cliente | null>(null);
 	let emisor = $state<Administrador | null>(null);
@@ -46,7 +47,7 @@
 	let isLoadingOptions = $state(false);
 	let optionsError = $state('');
 
-	const isFiltered = $derived(!!sucursalId || !!receptor || !!emisor);
+	const isFiltered = $derived(!!sucursalId || !!receptor || !!emisor || !!q);
 
 	// Evita que una respuesta lenta de una página anterior pise a la más reciente
 	let lastRequestId = 0;
@@ -61,7 +62,8 @@
 				per_page: perPage,
 				sucursal_id: sucursalId,
 				receptor_id: receptor?.id,
-				emisor_id: emisor?.id
+				emisor_id: emisor?.id,
+				q
 			});
 			if (requestId !== lastRequestId) return;
 			operaciones = response.data;
@@ -92,6 +94,12 @@
 	// Al cambiar la cantidad por página o un filtro se vuelve a la primera página
 	function handlePerPageChange(value: number) {
 		perPage = value;
+		loadOperaciones(PAGINATION.DEFAULT_PAGE);
+	}
+
+	// La búsqueda no vacía el listado: se mantiene visible (atenuado) mientras llegan los resultados
+	function handleSearch(value: string) {
+		q = value;
 		loadOperaciones(PAGINATION.DEFAULT_PAGE);
 	}
 
@@ -145,6 +153,15 @@
 		onClearEmisor={() => applyFilters({ emisor: null })}
 		onClear={() => applyFilters({ sucursalId: null, receptor: null, emisor: null })}
 		onRetryOptions={loadOptions}
+	/>
+
+	<SearchInput
+		id="operaciones-search"
+		label="Buscar operaciones"
+		placeholder="Buscar por cliente, CI o referencia"
+		value={q}
+		onSearch={handleSearch}
+		class="mt-4"
 	/>
 
 	<OperacionList

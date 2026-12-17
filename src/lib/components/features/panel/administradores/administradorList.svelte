@@ -88,7 +88,7 @@
 			</p>
 			<p class="text-sm text-light-two_d dark:text-dark-two_d">
 				{isFiltered
-					? 'Prueba con otra sucursal o quita el filtro.'
+					? 'Prueba con otra búsqueda o quita los filtros.'
 					: 'Cuando se creen usuarios con este rol aparecerán aquí.'}
 			</p>
 		</div>

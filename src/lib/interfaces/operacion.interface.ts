@@ -1,6 +1,6 @@
 import type { Administrador } from './administrador.interface';
 import type { Cliente, CreateClienteRequest } from './cliente.interface';
-import type { PaginatedResponse, PaginationParams } from './pagination.interface';
+import type { PaginatedResponse, PaginationParams, SearchParams } from './pagination.interface';
 import type { Sucursal } from './sucursal.interface';
 
 /** Compra registrada: suma `total_puntos` al cliente (receptor) */
@@ -41,7 +41,7 @@ export interface OperacionListItem {
 	sucursal: Sucursal | null;
 }
 
-export interface OperacionListParams extends PaginationParams {
+export interface OperacionListParams extends PaginationParams, SearchParams {
 	/** Sin valor = todos los usuarios del panel */
 	emisor_id?: string | null;
 	/** Sin valor = todos los clientes */

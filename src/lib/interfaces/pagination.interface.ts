@@ -6,6 +6,12 @@ export interface PaginationParams {
 	per_page?: number;
 }
 
+/** Búsqueda por texto que aceptan algunos listados (el campo en el que busca depende del listado) */
+export interface SearchParams {
+	/** Hasta 100 caracteres. Sin valor = sin búsqueda */
+	q?: string | null;
+}
+
 /** Respuesta paginada estándar de la API */
 export interface PaginatedResponse<T> {
 	total: number;

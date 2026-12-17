@@ -17,12 +17,14 @@ const CLIENTE_ROLE: UserRole = 'CLIENTE';
 class ClienteService {
 	async list({
 		order_by_points,
+		q,
 		...pagination
 	}: ClienteListParams = {}): Promise<ClienteListResponse> {
 		const query = buildPaginationQuery(pagination);
 		query.set('role', CLIENTE_ROLE);
 		// Solo se envía cuando se pide el orden por puntos
 		if (order_by_points) query.set('order_by_points', 'true');
+		if (q) query.set('q', q);
 		return apiFidelityTupa.get<ClienteListResponse>(`/users/?${query}`, {
 			requireAuth: true
 		});

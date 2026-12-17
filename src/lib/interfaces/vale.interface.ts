@@ -1,6 +1,6 @@
 import type { Categoria } from './categoria.interface';
 import type { Negocio } from './negocio.interface';
-import type { PaginatedResponse, PaginationParams } from './pagination.interface';
+import type { PaginatedResponse, PaginationParams, SearchParams } from './pagination.interface';
 import type { Sucursal } from './sucursal.interface';
 
 export interface Vale {
@@ -19,7 +19,7 @@ export interface Vale {
 	updated_at: string;
 }
 
-export interface ValeListParams extends PaginationParams {
+export interface ValeListParams extends PaginationParams, SearchParams {
 	/** Sin valor = todas las categorías */
 	categoria_id?: string | null;
 	/** Sin valor = todos los negocios */

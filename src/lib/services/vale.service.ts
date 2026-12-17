@@ -25,11 +25,13 @@ class ValeService {
 	async list({
 		categoria_id,
 		negocio_id,
+		q,
 		...pagination
 	}: ValeListParams = {}): Promise<ValeListResponse> {
 		const query = buildPaginationQuery(pagination);
 		if (categoria_id) query.set('categoria_id', categoria_id);
 		if (negocio_id) query.set('negocio_id', negocio_id);
+		if (q) query.set('q', q);
 
 		return apiFidelityTupa.get<ValeListResponse>(`/vales/?${query}`, { requireAuth: true });
 	}

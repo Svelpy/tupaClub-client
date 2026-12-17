@@ -15,12 +15,14 @@ class OperacionService {
 		emisor_id,
 		receptor_id,
 		sucursal_id,
+		q,
 		...pagination
 	}: OperacionListParams = {}): Promise<OperacionListResponse> {
 		const query = buildPaginationQuery(pagination);
 		if (emisor_id) query.set('emisor_id', emisor_id);
 		if (receptor_id) query.set('receptor_id', receptor_id);
 		if (sucursal_id) query.set('sucursal_id', sucursal_id);
+		if (q) query.set('q', q);
 
 		return apiFidelityTupa.get<OperacionListResponse>(`/operaciones/?${query}`, {
 			requireAuth: true

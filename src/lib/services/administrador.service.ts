@@ -14,11 +14,13 @@ class AdministradorService {
 	async list({
 		role,
 		sucursal_id,
+		q,
 		...pagination
 	}: AdministradorListParams): Promise<AdministradorListResponse> {
 		const query = buildPaginationQuery(pagination);
 		query.set('role', role);
 		if (sucursal_id) query.set('sucursal_id', sucursal_id);
+		if (q) query.set('q', q);
 
 		return apiFidelityTupa.get<AdministradorListResponse>(`/users/?${query}`, {
 			requireAuth: true

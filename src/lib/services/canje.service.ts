@@ -17,11 +17,13 @@ class CanjeService {
 	async list({
 		status,
 		sucursal_id,
+		q,
 		...pagination
 	}: CanjeListParams = {}): Promise<CanjeListResponse> {
 		const query = buildPaginationQuery(pagination);
 		if (status) query.set('status', status);
 		if (sucursal_id) query.set('sucursal_id', sucursal_id);
+		if (q) query.set('q', q);
 
 		return apiFidelityTupa.get<CanjeListResponse>(`/canjes/?${query}`, { requireAuth: true });
 	}

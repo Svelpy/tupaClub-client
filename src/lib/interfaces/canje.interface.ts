@@ -1,6 +1,6 @@
 import type { Cliente } from './cliente.interface';
 import type { Negocio } from './negocio.interface';
-import type { PaginatedResponse, PaginationParams } from './pagination.interface';
+import type { PaginatedResponse, PaginationParams, SearchParams } from './pagination.interface';
 import type { Vale } from './vale.interface';
 
 /** PENDIENTE = esperando que el cliente presente su código en la sucursal */
@@ -34,7 +34,7 @@ export interface CanjeListItem {
 	vale: Vale;
 }
 
-export interface CanjeListParams extends PaginationParams {
+export interface CanjeListParams extends PaginationParams, SearchParams {
 	/** Sin valor = todos los estados */
 	status?: CanjeStatus | null;
 	/** Sin valor = todas las sucursales visibles */
